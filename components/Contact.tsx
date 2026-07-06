@@ -4,52 +4,52 @@ import { motion } from 'framer-motion';
 import { Phone, Mail, MapPin, Clock } from 'lucide-react';
 
 const info = [
-  { icon: Phone, label: 'Phone', value: '(000) 000-0000', href: 'tel:+10000000000' },
-  { icon: Mail, label: 'Email', value: 'hello@mobilemech.com', href: 'mailto:hello@mobilemech.com' },
-  { icon: MapPin, label: 'Service Area', value: 'City & Surrounding 30mi Radius', href: '#' },
-  { icon: Clock, label: 'Hours', value: 'Mon–Sun · 7:00 AM – 8:00 PM', href: '#' },
+  { icon: Phone,  label: 'Phone',        value: '(000) 000-0000',              href: 'tel:+10000000000' },
+  { icon: Mail,   label: 'Email',        value: 'hello@mobilemech.com',         href: 'mailto:hello@mobilemech.com' },
+  { icon: MapPin, label: 'Service Area', value: 'City & 30-mile radius',        href: '#' },
+  { icon: Clock,  label: 'Hours',        value: 'Mon – Sun · 7 AM – 8 PM',      href: '#' },
 ];
 
 export default function Contact() {
   return (
-    <section id="contact" className="relative py-28 px-6">
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-orange-500/20 to-transparent" />
-
-      <div className="max-w-7xl mx-auto">
+    <section id="contact" className="py-24 px-6 bg-white">
+      <div className="max-w-6xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="text-center mb-14"
         >
-          <span className="text-orange-500 text-sm font-semibold tracking-widest uppercase">Get In Touch</span>
-          <h2 className="text-4xl lg:text-5xl font-black text-white mt-3 mb-4">
-            Contact <span className="gradient-text">Us</span>
+          <div className="section-label justify-center">Get In Touch</div>
+          <h2 className="text-4xl font-extrabold text-slate-900 tracking-tight">
+            We're here 7 days a week
           </h2>
-          <p className="text-white/40">We're here 7 days a week. Don't hesitate to reach out.</p>
+          <p className="text-slate-500 mt-3 max-w-md mx-auto">
+            Call, email, or book online — we'll get back to you fast.
+          </p>
         </motion.div>
 
-        <div className="grid lg:grid-cols-2 gap-8">
-          {/* Contact info */}
-          <div className="space-y-4">
+        <div className="grid lg:grid-cols-2 gap-8 items-start">
+          {/* Contact cards */}
+          <div className="grid sm:grid-cols-2 gap-4">
             {info.map((item, i) => {
               const Icon = item.icon;
               return (
                 <motion.a
                   key={item.label}
                   href={item.href}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                  className="flex items-center gap-5 card-glass rounded-2xl p-5 hover:border-orange-500/30 transition-colors group"
+                  transition={{ delay: i * 0.08 }}
+                  className="card p-5 rounded-2xl flex items-start gap-4 group"
                 >
-                  <div className="w-12 h-12 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center shrink-0 group-hover:bg-orange-500/20 transition-colors">
-                    <Icon className="w-5 h-5 text-orange-500" />
+                  <div className="w-10 h-10 rounded-xl bg-sky-50 flex items-center justify-center shrink-0 group-hover:bg-sky-100 transition-colors">
+                    <Icon className="w-5 h-5 text-sky-500" />
                   </div>
                   <div>
-                    <div className="text-white/30 text-xs mb-0.5">{item.label}</div>
-                    <div className="text-white font-semibold">{item.value}</div>
+                    <p className="text-xs text-slate-400 font-medium mb-0.5">{item.label}</p>
+                    <p className="text-sm font-semibold text-slate-800">{item.value}</p>
                   </div>
                 </motion.a>
               );
@@ -61,26 +61,22 @@ export default function Contact() {
             initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="card-glass rounded-3xl overflow-hidden h-80 lg:h-auto relative"
+            className="card rounded-2xl overflow-hidden h-64 relative flex items-center justify-center bg-sky-50"
           >
-            {/* Map placeholder — replace with actual Google Maps embed */}
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
-              <div className="w-16 h-16 rounded-2xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center">
-                <MapPin className="w-8 h-8 text-orange-500" />
-              </div>
-              <div className="text-center">
-                <p className="text-white font-semibold">Service Area Map</p>
-                <p className="text-white/30 text-sm mt-1">Replace with Google Maps embed</p>
-              </div>
-            </div>
-            {/* Grid overlay */}
             <div
-              className="absolute inset-0 opacity-20"
+              className="absolute inset-0"
               style={{
-                backgroundImage: 'linear-gradient(rgba(249,115,22,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(249,115,22,0.1) 1px, transparent 1px)',
-                backgroundSize: '40px 40px',
+                backgroundImage: 'linear-gradient(rgba(14,165,233,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(14,165,233,0.06) 1px, transparent 1px)',
+                backgroundSize: '32px 32px',
               }}
             />
+            <div className="relative text-center">
+              <div className="w-12 h-12 rounded-xl bg-white border border-sky-100 shadow flex items-center justify-center mx-auto mb-3">
+                <MapPin className="w-6 h-6 text-sky-500" />
+              </div>
+              <p className="font-semibold text-slate-700 text-sm">Service Area Map</p>
+              <p className="text-slate-400 text-xs mt-1">Embed Google Maps here</p>
+            </div>
           </motion.div>
         </div>
       </div>

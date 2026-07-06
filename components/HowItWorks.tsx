@@ -1,77 +1,71 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ClipboardList, MapPin, CheckCircle } from 'lucide-react';
+import { ClipboardList, Navigation, CheckCircle2 } from 'lucide-react';
 
 const steps = [
   {
     icon: ClipboardList,
     step: '01',
     title: 'Book Online or Call',
-    desc: 'Fill in our quick booking form or give us a call. Tell us your car issue and location — we\'ll confirm within minutes.',
+    desc: 'Fill in our quick form or call us directly. Describe the issue and drop your location — we confirm within 15 minutes.',
   },
   {
-    icon: MapPin,
+    icon: Navigation,
     step: '02',
-    title: 'We Come To You',
-    desc: 'Our mechanic heads straight to you — whether you\'re at home, work, or stuck on the roadside.',
+    title: 'We Drive To You',
+    desc: 'Your mechanic heads straight to your location with a fully-stocked van. No towing, no waiting rooms.',
   },
   {
-    icon: CheckCircle,
+    icon: CheckCircle2,
     step: '03',
-    title: 'Car Fixed, You\'re Rolling',
-    desc: 'We diagnose, fix, and test everything on-site. Pay only after the job is done to your satisfaction.',
+    title: 'Fixed & Back On The Road',
+    desc: 'We diagnose, fix, and test everything on-site. Pay only once the job is done and you\'re happy.',
   },
 ];
 
 export default function HowItWorks() {
   return (
-    <section id="how-it-works" className="relative py-28 px-6">
-      {/* Horizontal rule */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-orange-500/20 to-transparent" />
-
-      <div className="max-w-7xl mx-auto">
+    <section id="how-it-works" className="py-24 px-6 section-alt">
+      <div className="max-w-6xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="text-center mb-14"
         >
-          <span className="text-orange-500 text-sm font-semibold tracking-widest uppercase">Simple Process</span>
-          <h2 className="text-4xl lg:text-5xl font-black text-white mt-3">
-            How It <span className="gradient-text">Works</span>
+          <div className="section-label justify-center">Simple Process</div>
+          <h2 className="text-4xl font-extrabold text-slate-900 tracking-tight">
+            How it works
           </h2>
+          <p className="text-slate-500 mt-3">Three steps and you're done.</p>
         </motion.div>
 
-        <div className="grid md:grid-cols-3 gap-8 relative">
-          {/* Connector line */}
-          <div className="hidden md:block absolute top-14 left-1/3 right-1/3 h-px bg-gradient-to-r from-orange-500/30 via-orange-500/60 to-orange-500/30" />
+        <div className="grid md:grid-cols-3 gap-6 relative">
+          {/* Connector */}
+          <div className="hidden md:block absolute top-12 left-[calc(33%+24px)] right-[calc(33%+24px)] h-px border-t-2 border-dashed border-sky-200" />
 
           {steps.map((s, i) => {
             const Icon = s.icon;
             return (
               <motion.div
                 key={s.step}
-                initial={{ opacity: 0, y: 40 }}
+                initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.15 }}
-                className="relative text-center"
+                transition={{ delay: i * 0.12 }}
+                className="flex flex-col items-center text-center"
               >
-                {/* Step number */}
-                <div className="relative inline-flex items-center justify-center w-28 h-28 mb-8">
-                  <div className="absolute inset-0 rounded-full bg-orange-500/10 border border-orange-500/20 animate-pulse" style={{ animationDelay: `${i * 0.3}s` }} />
-                  <div className="absolute inset-3 rounded-full bg-orange-500/5 border border-orange-500/10" />
-                  <div className="relative z-10 w-16 h-16 rounded-full bg-[#0a0a0a] border-2 border-orange-500 flex items-center justify-center shadow-lg shadow-orange-500/20">
-                    <Icon className="w-6 h-6 text-orange-500" />
+                <div className="relative mb-6">
+                  <div className="w-24 h-24 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center">
+                    <Icon className="w-8 h-8 text-sky-500" />
                   </div>
-                  <span className="absolute -top-1 -right-1 w-7 h-7 rounded-full bg-orange-500 text-white text-xs font-black flex items-center justify-center">
+                  <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-sky-500 text-white text-xs font-black flex items-center justify-center shadow-md">
                     {i + 1}
                   </span>
                 </div>
-
-                <h3 className="text-white font-bold text-xl mb-3">{s.title}</h3>
-                <p className="text-white/40 leading-relaxed">{s.desc}</p>
+                <h3 className="font-bold text-slate-800 text-lg mb-2">{s.title}</h3>
+                <p className="text-slate-500 text-sm leading-relaxed max-w-xs">{s.desc}</p>
               </motion.div>
             );
           })}

@@ -8,7 +8,6 @@ const links = [
   { label: 'Services', href: '#services' },
   { label: 'How It Works', href: '#how-it-works' },
   { label: 'About', href: '#about' },
-  { label: 'Reviews', href: '#reviews' },
   { label: 'Contact', href: '#contact' },
 ];
 
@@ -17,28 +16,30 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 40);
+    const handler = () => setScrolled(window.scrollY > 20);
     window.addEventListener('scroll', handler);
     return () => window.removeEventListener('scroll', handler);
   }, []);
 
   return (
     <motion.header
-      initial={{ y: -80, opacity: 0 }}
+      initial={{ y: -70, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: 'easeOut' }}
+      transition={{ duration: 0.5, ease: 'easeOut' }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? 'bg-[#0a0a0a]/90 backdrop-blur-xl border-b border-white/5 shadow-lg' : ''
+        scrolled
+          ? 'bg-white/95 backdrop-blur-sm shadow-sm border-b border-slate-100'
+          : 'bg-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         {/* Logo */}
-        <a href="#" className="flex items-center gap-2 group">
-          <div className="w-9 h-9 rounded-lg bg-orange-500 flex items-center justify-center glow-border">
-            <Wrench className="w-5 h-5 text-white" />
+        <a href="#" className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center">
+            <Wrench className="w-4 h-4 text-white" />
           </div>
-          <span className="text-white font-bold text-lg tracking-tight">
-            Mobile<span className="text-orange-500">Mech</span>
+          <span className="text-slate-900 font-bold text-lg tracking-tight">
+            Mobile<span className="text-sky-500">Mech</span>
           </span>
         </a>
 
@@ -48,33 +49,33 @@ export default function Navbar() {
             <a
               key={l.href}
               href={l.href}
-              className="text-sm text-white/60 hover:text-white transition-colors duration-200"
+              className="text-sm text-slate-600 hover:text-slate-900 transition-colors font-medium"
             >
               {l.label}
             </a>
           ))}
         </nav>
 
-        {/* CTA */}
-        <div className="hidden md:flex items-center gap-3">
-          <a href="tel:+10000000000" className="flex items-center gap-2 text-sm text-orange-400 hover:text-orange-300 transition-colors">
+        {/* Right */}
+        <div className="hidden md:flex items-center gap-4">
+          <a
+            href="tel:+10000000000"
+            className="flex items-center gap-2 text-sm font-semibold text-slate-700 hover:text-sky-600 transition-colors"
+          >
             <Phone className="w-4 h-4" />
             (000) 000-0000
           </a>
-          <a
-            href="#booking"
-            className="px-5 py-2 rounded-full bg-orange-500 hover:bg-orange-400 text-white text-sm font-semibold transition-all duration-200 hover:shadow-lg hover:shadow-orange-500/30"
-          >
+          <a href="#booking" className="btn-primary py-2.5 px-5 text-sm">
             Book Now
           </a>
         </div>
 
-        {/* Mobile menu button */}
+        {/* Mobile toggle */}
         <button
-          className="md:hidden text-white/80 hover:text-white transition-colors"
           onClick={() => setOpen(!open)}
+          className="md:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
         >
-          {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
@@ -85,15 +86,15 @@ export default function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-[#0d0d0d] border-t border-white/5 overflow-hidden"
+            className="md:hidden bg-white border-t border-slate-100 overflow-hidden"
           >
-            <div className="px-6 py-4 flex flex-col gap-4">
+            <div className="max-w-6xl mx-auto px-6 py-4 flex flex-col gap-3">
               {links.map((l) => (
                 <a
                   key={l.href}
                   href={l.href}
                   onClick={() => setOpen(false)}
-                  className="text-white/70 hover:text-orange-400 transition-colors"
+                  className="text-slate-700 font-medium py-1.5 hover:text-sky-600 transition-colors"
                 >
                   {l.label}
                 </a>
@@ -101,9 +102,9 @@ export default function Navbar() {
               <a
                 href="#booking"
                 onClick={() => setOpen(false)}
-                className="mt-2 px-5 py-2 rounded-full bg-orange-500 text-white text-sm font-semibold text-center"
+                className="btn-primary mt-2 justify-center"
               >
-                Book Now
+                Book a Mechanic
               </a>
             </div>
           </motion.div>

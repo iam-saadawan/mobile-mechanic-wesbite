@@ -1,23 +1,23 @@
-import Navbar from '@/components/Navbar';
-import Hero from '@/components/Hero';
-import Services from '@/components/Services';
-import HowItWorks from '@/components/HowItWorks';
+import Navbar      from '@/components/Navbar';
+import Hero        from '@/components/Hero';
+import WhyUs       from '@/components/WhyUs';
+import Services    from '@/components/Services';
+import HowItWorks  from '@/components/HowItWorks';
+import About       from '@/components/About';
 import BookingForm from '@/components/BookingForm';
-import Testimonials from '@/components/Testimonials';
-import About from '@/components/About';
-import Contact from '@/components/Contact';
-import Footer from '@/components/Footer';
+import Contact     from '@/components/Contact';
+import Footer      from '@/components/Footer';
 
 export default function Home() {
   return (
-    <main className="relative">
+    <main>
       <Navbar />
       <Hero />
+      <WhyUs />
       <Services />
       <HowItWorks />
       <About />
       <BookingForm />
-      <Testimonials />
       <Contact />
       <Footer />
     </main>

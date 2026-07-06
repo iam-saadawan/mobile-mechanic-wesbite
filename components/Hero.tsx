@@ -1,147 +1,130 @@
 'use client';
 
-import { useEffect, useRef, Suspense } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowRight, Shield, Clock, Star } from 'lucide-react';
-import dynamic from 'next/dynamic';
+import { ArrowRight, Phone, MapPin, Clock, CheckCircle } from 'lucide-react';
+import TrackingCard from './TrackingCard';
 
-const VanScene = dynamic(() => import('./VanScene'), { ssr: false });
-
-const badges = [
-  { icon: Shield, label: 'Fully Insured' },
-  { icon: Clock, label: '24/7 Available' },
-  { icon: Star, label: '5-Star Rated' },
+const trustBadges = [
+  { icon: CheckCircle, text: 'Fully Insured' },
+  { icon: Clock, text: '30-Min Response' },
+  { icon: MapPin, text: 'We Come To You' },
 ];
 
 export default function Hero() {
   return (
-    <section className="relative min-h-screen flex items-center hero-grid overflow-hidden">
-      {/* Radial glow background */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full bg-orange-500/5 blur-[120px]" />
-        <div className="absolute top-1/4 right-1/4 w-[400px] h-[400px] rounded-full bg-orange-600/5 blur-[80px]" />
-      </div>
+    <section className="relative min-h-screen flex items-center bg-white overflow-hidden pt-16">
+      {/* Subtle blue blob top-right */}
+      <div
+        aria-hidden
+        className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full pointer-events-none"
+        style={{
+          background: 'radial-gradient(circle, #e0f2fe 0%, transparent 70%)',
+          transform: 'translate(30%, -30%)',
+        }}
+      />
+      {/* Subtle blob bottom-left */}
+      <div
+        aria-hidden
+        className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full pointer-events-none"
+        style={{
+          background: 'radial-gradient(circle, #f0f9ff 0%, transparent 70%)',
+          transform: 'translate(-30%, 30%)',
+        }}
+      />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 pt-32 pb-20 w-full">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* Left: Text */}
-          <div>
-            {/* Badge */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-400 text-sm font-medium mb-6"
-            >
-              <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
-              Professional Mobile Mechanic — We Come To You
-            </motion.div>
-
-            {/* Headline */}
-            <motion.h1
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="text-5xl lg:text-7xl font-black leading-[1.05] tracking-tight text-white mb-6"
-            >
-              Your Car Fixed
-              <br />
-              <span className="gradient-text">Wherever You Are</span>
-            </motion.h1>
-
-            {/* Sub */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="text-lg text-white/50 leading-relaxed mb-10 max-w-md"
-            >
-              Broke down on the road? Don't stress. Our fully-equipped mobile workshop comes to you — fast, reliable, and at a fair price.
-            </motion.p>
-
-            {/* CTAs */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="flex flex-wrap gap-4 mb-12"
-            >
-              <a
-                href="#booking"
-                className="group inline-flex items-center gap-2 px-7 py-4 rounded-full bg-orange-500 hover:bg-orange-400 text-white font-bold text-base transition-all duration-200 hover:shadow-2xl hover:shadow-orange-500/40 hover:-translate-y-0.5"
-              >
-                Book a Mechanic
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </a>
-              <a
-                href="tel:+10000000000"
-                className="inline-flex items-center gap-2 px-7 py-4 rounded-full border border-white/10 hover:border-orange-500/40 text-white/70 hover:text-white font-semibold text-base transition-all duration-200 hover:-translate-y-0.5"
-              >
-                Call Now — It's Free
-              </a>
-            </motion.div>
-
-            {/* Trust badges */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.5 }}
-              className="flex flex-wrap gap-6"
-            >
-              {badges.map(({ icon: Icon, label }) => (
-                <div key={label} className="flex items-center gap-2 text-sm text-white/40">
-                  <Icon className="w-4 h-4 text-orange-500" />
-                  {label}
-                </div>
-              ))}
-            </motion.div>
-          </div>
-
-          {/* Right: 3D Scene */}
+      <div className="relative max-w-6xl mx-auto px-6 py-20 w-full grid lg:grid-cols-2 gap-16 items-center">
+        {/* Left */}
+        <div>
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="relative h-[500px] lg:h-[600px]"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="section-label"
           >
-            <Suspense fallback={<VanFallback />}>
-              <VanScene />
-            </Suspense>
+            <span className="w-1.5 h-1.5 rounded-full bg-sky-500 inline-block" />
+            Professional Mobile Mechanic
+          </motion.div>
 
-            {/* Floating stat cards */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.8, duration: 0.5 }}
-              className="absolute bottom-16 left-0 card-glass rounded-2xl px-5 py-4"
-            >
-              <div className="text-3xl font-black text-orange-500">500+</div>
-              <div className="text-xs text-white/50 mt-0.5">Jobs Completed</div>
-            </motion.div>
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.08 }}
+            className="text-5xl lg:text-6xl font-extrabold leading-[1.08] tracking-tight text-slate-900 mb-5"
+          >
+            Your mechanic,{' '}
+            <span className="text-sky-500">delivered</span>{' '}
+            to your door.
+          </motion.h1>
 
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 1, duration: 0.5 }}
-              className="absolute top-16 right-0 card-glass rounded-2xl px-5 py-4"
-            >
-              <div className="text-3xl font-black text-orange-500">30min</div>
-              <div className="text-xs text-white/50 mt-0.5">Avg Response Time</div>
-            </motion.div>
+          <motion.p
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.15 }}
+            className="text-lg text-slate-500 leading-relaxed mb-8 max-w-lg"
+          >
+            Skip the garage. We bring the full workshop experience to your home,
+            office, or roadside — fast, affordable, and transparent pricing every time.
+          </motion.p>
+
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.22 }}
+            className="flex flex-wrap gap-3 mb-10"
+          >
+            <a href="#booking" className="btn-primary">
+              Book a Mechanic
+              <ArrowRight className="w-4 h-4" />
+            </a>
+            <a href="tel:+10000000000" className="btn-secondary">
+              <Phone className="w-4 h-4" />
+              Call Now — Free
+            </a>
+          </motion.div>
+
+          {/* Trust badges */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.35 }}
+            className="flex flex-wrap gap-5"
+          >
+            {trustBadges.map(({ icon: Icon, text }) => (
+              <div key={text} className="flex items-center gap-2 text-sm text-slate-500 font-medium">
+                <Icon className="w-4 h-4 text-sky-500" />
+                {text}
+              </div>
+            ))}
           </motion.div>
         </div>
+
+        {/* Right — Tracking card UI */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+          className="flex justify-center lg:justify-end"
+        >
+          <TrackingCard />
+        </motion.div>
       </div>
 
-      {/* Bottom fade */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#0a0a0a] to-transparent pointer-events-none" />
+      {/* Stats strip */}
+      <div className="absolute bottom-0 left-0 right-0 border-t border-slate-100 bg-white/80 backdrop-blur-sm">
+        <div className="max-w-6xl mx-auto px-6 py-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[
+            { value: '30 min', label: 'Avg. Response Time' },
+            { value: '500+', label: 'Jobs Completed' },
+            { value: '7 days', label: 'Available Weekly' },
+            { value: '100%', label: 'Satisfaction Rate' },
+          ].map((s) => (
+            <div key={s.label} className="text-center">
+              <div className="text-xl font-extrabold text-sky-500">{s.value}</div>
+              <div className="text-xs text-slate-500 font-medium mt-0.5">{s.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
-  );
-}
-
-function VanFallback() {
-  return (
-    <div className="w-full h-full flex items-center justify-center">
-      <div className="w-32 h-32 rounded-full border-2 border-orange-500/20 border-t-orange-500 animate-spin" />
-    </div>
   );
 }
