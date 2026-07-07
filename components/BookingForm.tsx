@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { CheckCircle2, Loader2, Calendar, MapPin, Car, Phone } from 'lucide-react';
+import { TIME_SLOTS } from '@/lib/slots';
 
 const schema = z.object({
   name:    z.string().min(2, 'Enter your full name'),
@@ -26,19 +27,40 @@ const services = [
   'Oil & Filter Change', 'Electrical Fault', 'Tyre Change',
   'Emergency Callout', 'AC Service', 'Other',
 ];
-const times = [
-  '8:00 AM','9:00 AM','10:00 AM','11:00 AM','12:00 PM',
-  '1:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM','6:00 PM',
-];
 
 export default function BookingForm() {
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState('');
+  const [unavailable, setUnavailable] = useState<string[]>([]);
+  const [checkingSlots, setCheckingSlots] = useState(false);
 
-  const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
+  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
   });
+
+  const selectedDate = watch('date');
+  const selectedTime = watch('time');
+
+  // When a date is picked, fetch which slots are already taken
+  useEffect(() => {
+    if (!selectedDate) { setUnavailable([]); return; }
+    let cancelled = false;
+    setCheckingSlots(true);
+    fetch(`/api/availability?date=${selectedDate}`)
+      .then((r) => r.json())
+      .then((json) => {
+        if (cancelled) return;
+        const taken: string[] = json.unavailable || [];
+        setUnavailable(taken);
+        // Clear the time if the chosen slot just became unavailable
+        if (selectedTime && taken.includes(selectedTime)) setValue('time', '');
+      })
+      .catch(() => { if (!cancelled) setUnavailable([]); })
+      .finally(() => { if (!cancelled) setCheckingSlots(false); });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedDate]);
 
   async function onSubmit(data: FormData) {
     setLoading(true);
@@ -128,9 +150,18 @@ export default function BookingForm() {
                   <input {...register('date')} type="date" min={new Date().toISOString().split('T')[0]} className="form-field" />
                 </Field>
                 <Field label="Preferred Time" error={errors.time?.message}>
-                  <select {...register('time')} className="form-field">
-                    <option value="">Select time...</option>
-                    {times.map((t) => <option key={t} value={t}>{t}</option>)}
+                  <select {...register('time')} className="form-field" disabled={checkingSlots}>
+                    <option value="">
+                      {checkingSlots ? 'Checking availability...' : 'Select time...'}
+                    </option>
+                    {TIME_SLOTS.map((t) => {
+                      const taken = unavailable.includes(t);
+                      return (
+                        <option key={t} value={t} disabled={taken}>
+                          {t}{taken ? ' — unavailable' : ''}
+                        </option>
+                      );
+                    })}
                   </select>
                 </Field>
               </div>

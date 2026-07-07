@@ -21,7 +21,38 @@ type LiveJob = {
   id: string;
   mechanic_status: 'booked' | 'en_route' | 'arrived' | 'completed';
   eta_minutes: number;
+  updated_at: string;
 };
+
+// Live countdown from when the mechanic last set the ETA
+function useEtaCountdown(liveJob: LiveJob | null) {
+  const [remaining, setRemaining] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!liveJob || liveJob.mechanic_status !== 'en_route') {
+      setRemaining(null);
+      return;
+    }
+
+    function tick() {
+      const startedAt = new Date(liveJob!.updated_at).getTime();
+      const endsAt = startedAt + liveJob!.eta_minutes * 60_000;
+      setRemaining(Math.max(0, Math.round((endsAt - Date.now()) / 1000)));
+    }
+
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [liveJob]);
+
+  return remaining;
+}
+
+function formatCountdown(seconds: number) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
 
 const statusSteps = ['booked', 'en_route', 'arrived', 'completed'];
 const statusLabels: Record<string, string> = {
@@ -37,6 +68,7 @@ export default function TrackPage() {
   const [liveJob, setLiveJob] = useState<LiveJob | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const etaSeconds = useEtaCountdown(liveJob);
 
   useEffect(() => {
     async function load() {
@@ -51,7 +83,7 @@ export default function TrackPage() {
 
       const { data: j } = await supabase
         .from('live_jobs')
-        .select('id, mechanic_status, eta_minutes')
+        .select('id, mechanic_status, eta_minutes, updated_at')
         .eq('booking_id', id)
         .maybeSingle();
 
@@ -178,13 +210,15 @@ export default function TrackPage() {
             </div>
 
             {/* ETA */}
-            {liveJob && !isCompleted && liveJob.mechanic_status === 'en_route' && (
+            {liveJob && !isCompleted && liveJob.mechanic_status === 'en_route' && etaSeconds !== null && (
               <div className="flex items-center justify-between p-3 bg-sky-50 rounded-xl border border-sky-100">
                 <div className="flex items-center gap-2 text-sm text-slate-600">
                   <Clock className="w-4 h-4 text-sky-500" />
-                  Estimated arrival
+                  {etaSeconds > 0 ? 'Arriving in' : 'Arriving'}
                 </div>
-                <span className="text-sm font-extrabold text-sky-600">{liveJob.eta_minutes} min</span>
+                <span className="text-lg font-extrabold text-sky-600 tabular-nums" suppressHydrationWarning>
+                  {etaSeconds > 0 ? formatCountdown(etaSeconds) : 'any moment'}
+                </span>
               </div>
             )}
 

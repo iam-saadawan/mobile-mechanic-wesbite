@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import {
   Wrench, LogOut, Clock, CheckCircle2, AlertCircle,
   ChevronDown, MapPin, Phone, Car, Calendar, Loader2,
+  MessageSquare, Mail, Send,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -38,6 +39,18 @@ const statusLabel: Record<string, string> = {
   arrived: 'Arrived', completed: 'Completed',
 };
 
+type Enquiry = {
+  id: string;
+  created_at: string;
+  name: string;
+  email: string;
+  phone?: string;
+  message: string;
+  reply?: string;
+  status: 'new' | 'replied';
+  replied_at?: string;
+};
+
 export default function Dashboard() {
   const router = useRouter();
   const [user, setUser] = useState<{ email?: string } | null>(null);
@@ -46,7 +59,11 @@ export default function Dashboard() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [updating, setUpdating] = useState<string | null>(null);
   const [etaInputs, setEtaInputs] = useState<Record<string, string>>({});
-  const [tab, setTab] = useState<'active' | 'completed'>('active');
+  const [tab, setTab] = useState<'active' | 'completed' | 'enquiries'>('active');
+  const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
+  const [replyInputs, setReplyInputs] = useState<Record<string, string>>({});
+  const [replying, setReplying] = useState<string | null>(null);
+  const [replyError, setReplyError] = useState<Record<string, string>>({});
 
   const fetchBookings = useCallback(async () => {
     const { data } = await supabase
@@ -56,22 +73,60 @@ export default function Dashboard() {
     if (data) setBookings(data);
   }, []);
 
+  const fetchEnquiries = useCallback(async () => {
+    const { data } = await supabase
+      .from('enquiries')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (data) setEnquiries(data);
+  }, []);
+
   useEffect(() => {
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (!user) { router.push('/dashboard/login'); return; }
       setUser(user);
-      fetchBookings().finally(() => setLoading(false));
+      Promise.all([fetchBookings(), fetchEnquiries()]).finally(() => setLoading(false));
     });
 
-    // Real-time: refresh when bookings change
+    // Real-time: refresh when bookings or enquiries change
     const channel = supabase
       .channel('dashboard')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, fetchBookings)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'live_jobs' }, fetchBookings)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'enquiries' }, fetchEnquiries)
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
-  }, [router, fetchBookings]);
+  }, [router, fetchBookings, fetchEnquiries]);
+
+  async function sendReply(enquiry: Enquiry) {
+    const reply = replyInputs[enquiry.id]?.trim();
+    if (!reply) return;
+    setReplying(enquiry.id);
+    setReplyError((prev) => ({ ...prev, [enquiry.id]: '' }));
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const res = await fetch('/api/enquiries/reply', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session?.access_token}`,
+        },
+        body: JSON.stringify({ id: enquiry.id, reply }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to send reply.');
+      setReplyInputs((prev) => ({ ...prev, [enquiry.id]: '' }));
+      await fetchEnquiries();
+    } catch (err: unknown) {
+      setReplyError((prev) => ({
+        ...prev,
+        [enquiry.id]: err instanceof Error ? err.message : 'Failed to send reply.',
+      }));
+    } finally {
+      setReplying(null);
+    }
+  }
 
   async function handleLogout() {
     await supabase.auth.signOut();
@@ -162,12 +217,13 @@ export default function Dashboard() {
 
       <div className="max-w-5xl mx-auto px-6 py-8">
         {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
           {[
             { label: 'Total Bookings', value: bookings.length, icon: Calendar, colour: 'text-sky-500' },
             { label: 'Active Jobs', value: activeBookings.length, icon: AlertCircle, colour: 'text-amber-500' },
             { label: 'En Route', value: bookings.filter((b) => b.live_jobs?.[0]?.mechanic_status === 'en_route').length, icon: Clock, colour: 'text-violet-500' },
             { label: 'Completed', value: completedBookings.length, icon: CheckCircle2, colour: 'text-emerald-500' },
+            { label: 'New Enquiries', value: enquiries.filter((e) => e.status === 'new').length, icon: MessageSquare, colour: 'text-rose-500' },
           ].map((s) => {
             const Icon = s.icon;
             return (
@@ -186,21 +242,110 @@ export default function Dashboard() {
 
         {/* Tabs */}
         <div className="flex gap-2 mb-5">
-          {(['active', 'completed'] as const).map((t) => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
-                tab === t ? 'bg-sky-500 text-white' : 'bg-white border border-slate-200 text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              {t === 'active' ? `Active (${activeBookings.length})` : `Completed (${completedBookings.length})`}
-            </button>
-          ))}
+          {(['active', 'completed', 'enquiries'] as const).map((t) => {
+            const label =
+              t === 'active' ? `Active (${activeBookings.length})`
+              : t === 'completed' ? `Completed (${completedBookings.length})`
+              : `Enquiries (${enquiries.filter((e) => e.status === 'new').length} new)`;
+            return (
+              <button
+                key={t}
+                onClick={() => setTab(t)}
+                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                  tab === t ? 'bg-sky-500 text-white' : 'bg-white border border-slate-200 text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Bookings list */}
-        {displayed.length === 0 ? (
+        {/* Enquiries list */}
+        {tab === 'enquiries' ? (
+          enquiries.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+              <MessageSquare className="w-12 h-12 text-slate-200 mx-auto mb-3" />
+              <p className="text-slate-400 font-medium">No enquiries yet.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {enquiries.map((e) => (
+                <motion.div
+                  key={e.id}
+                  layout
+                  className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5"
+                >
+                  <div className="flex items-start justify-between gap-3 mb-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-rose-500 flex items-center justify-center text-white font-bold text-sm shrink-0">
+                        {e.name[0].toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-semibold text-slate-800">{e.name}</span>
+                          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${
+                            e.status === 'new'
+                              ? 'bg-rose-50 text-rose-600 border-rose-200'
+                              : 'bg-emerald-50 text-emerald-600 border-emerald-200'
+                          }`}>
+                            {e.status === 'new' ? 'Needs Reply' : 'Replied'}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3 text-xs text-slate-400 mt-0.5 flex-wrap">
+                          <a href={`mailto:${e.email}`} className="flex items-center gap-1 hover:text-sky-500">
+                            <Mail className="w-3 h-3" /> {e.email}
+                          </a>
+                          {e.phone && (
+                            <a href={`tel:${e.phone}`} className="flex items-center gap-1 hover:text-sky-500">
+                              <Phone className="w-3 h-3" /> {e.phone}
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="text-xs text-slate-400 shrink-0">
+                      {new Date(e.created_at).toLocaleDateString()}
+                    </span>
+                  </div>
+
+                  <div className="p-3 bg-slate-50 rounded-xl mb-3">
+                    <p className="text-sm text-slate-700 whitespace-pre-wrap">{e.message}</p>
+                  </div>
+
+                  {e.status === 'replied' && e.reply ? (
+                    <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-100">
+                      <p className="text-xs text-emerald-600 font-semibold mb-1">Your reply — sent to customer</p>
+                      <p className="text-sm text-slate-700 whitespace-pre-wrap">{e.reply}</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <textarea
+                        rows={3}
+                        placeholder="Type your reply — the customer gets it by email (and SMS if they left a number)..."
+                        value={replyInputs[e.id] || ''}
+                        onChange={(ev) => setReplyInputs((prev) => ({ ...prev, [e.id]: ev.target.value }))}
+                        className="form-field resize-none"
+                      />
+                      {replyError[e.id] && (
+                        <p className="text-xs text-red-500">{replyError[e.id]}</p>
+                      )}
+                      <button
+                        onClick={() => sendReply(e)}
+                        disabled={replying === e.id || !replyInputs[e.id]?.trim()}
+                        className="btn-primary py-2.5 px-5 text-sm disabled:opacity-50"
+                      >
+                        {replying === e.id
+                          ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending...</>
+                          : <><Send className="w-4 h-4" /> Send Reply</>}
+                      </button>
+                    </div>
+                  )}
+                </motion.div>
+              ))}
+            </div>
+          )
+        ) : displayed.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
             <CheckCircle2 className="w-12 h-12 text-slate-200 mx-auto mb-3" />
             <p className="text-slate-400 font-medium">

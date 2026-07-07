@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { Phone, Mail, MapPin, Clock } from 'lucide-react';
+import EnquiryForm from './EnquiryForm';
 
 const info = [
   { icon: Phone,  label: 'Phone',        value: '(000) 000-0000',              href: 'tel:+10000000000' },
@@ -56,27 +57,14 @@ export default function Contact() {
             })}
           </div>
 
-          {/* Map placeholder */}
+          {/* Enquiry form */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="card rounded-2xl overflow-hidden h-64 relative flex items-center justify-center bg-sky-50"
+            id="enquiry"
           >
-            <div
-              className="absolute inset-0"
-              style={{
-                backgroundImage: 'linear-gradient(rgba(14,165,233,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(14,165,233,0.06) 1px, transparent 1px)',
-                backgroundSize: '32px 32px',
-              }}
-            />
-            <div className="relative text-center">
-              <div className="w-12 h-12 rounded-xl bg-white border border-sky-100 shadow flex items-center justify-center mx-auto mb-3">
-                <MapPin className="w-6 h-6 text-sky-500" />
-              </div>
-              <p className="font-semibold text-slate-700 text-sm">Service Area Map</p>
-              <p className="text-slate-400 text-xs mt-1">Embed Google Maps here</p>
-            </div>
+            <EnquiryForm />
           </motion.div>
         </div>
       </div>

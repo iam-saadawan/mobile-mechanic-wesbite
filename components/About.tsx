@@ -4,10 +4,10 @@ import { motion } from 'framer-motion';
 import { BadgeCheck, Wrench, Car, Users } from 'lucide-react';
 
 const credentials = [
-  { icon: BadgeCheck, label: 'ASE Certified Mechanic' },
-  { icon: Wrench,     label: '10+ Years Experience' },
+  { icon: BadgeCheck, label: 'Qualified Mechanic' },
+  { icon: Wrench,     label: 'Fully Equipped Van' },
   { icon: Car,        label: 'All Makes & Models' },
-  { icon: Users,      label: 'Background Checked' },
+  { icon: Users,      label: 'Door-to-Door Service' },
 ];
 
 export default function About() {
@@ -37,8 +37,8 @@ export default function About() {
               transition={{ repeat: Infinity, duration: 3 }}
               className="absolute -bottom-5 -right-5 bg-white rounded-xl border border-slate-200 shadow-lg px-4 py-3"
             >
-              <div className="text-2xl font-extrabold text-sky-500">500+</div>
-              <div className="text-xs text-slate-500 font-medium">Happy customers</div>
+              <div className="text-2xl font-extrabold text-sky-500">7 days</div>
+              <div className="text-xs text-slate-500 font-medium">Open every week</div>
             </motion.div>
 
             <motion.div
@@ -46,8 +46,8 @@ export default function About() {
               transition={{ repeat: Infinity, duration: 3.5, delay: 0.4 }}
               className="absolute -top-5 -left-5 bg-white rounded-xl border border-slate-200 shadow-lg px-4 py-3"
             >
-              <div className="text-2xl font-extrabold text-emerald-500">10+</div>
-              <div className="text-xs text-slate-500 font-medium">Years experience</div>
+              <div className="text-2xl font-extrabold text-emerald-500">Perth</div>
+              <div className="text-xs text-slate-500 font-medium">Local & mobile</div>
             </motion.div>
           </motion.div>
 
@@ -63,13 +63,14 @@ export default function About() {
               A mechanic you can actually trust
             </h2>
             <p className="text-slate-500 leading-relaxed mb-4">
-              I started MobileMech because I was tired of watching people overpay at dealerships
-              for basic repairs. With a fully-equipped van and over a decade of hands-on experience,
-              I bring the same quality work straight to your driveway — at a fraction of the cost.
+              MobileMech exists because nobody enjoys overpaying at dealerships for basic
+              repairs. With a fully-equipped van, we bring quality workshop-grade service
+              straight to your driveway — without the workshop markup.
             </p>
             <p className="text-slate-500 leading-relaxed mb-8">
-              Every job comes with upfront pricing, no upselling, and a 90-day guarantee on all
-              parts and labour. My reputation is built on honesty — and keeping your car running.
+              Every job starts with an upfront quote and ends with your approval — no
+              upselling, no surprise line items. Our reputation is built on honesty and
+              keeping your car running.
             </p>
 
             {/* Credentials */}

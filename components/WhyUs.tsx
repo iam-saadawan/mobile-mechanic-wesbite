@@ -18,14 +18,14 @@ const reasons = [
   },
   {
     icon: Clock,
-    title: 'Fast Response',
-    desc: 'Most bookings are confirmed within 15 minutes. Our average response time is under 30 minutes in our service area.',
+    title: 'Book Around Your Life',
+    desc: 'Open 7 days a week with time slots that fit your schedule — early mornings, lunch breaks, or weekends.',
     color: 'violet',
   },
   {
     icon: ShieldCheck,
-    title: 'Certified & Insured',
-    desc: 'Fully qualified, background-checked, and insured mechanics. All work is guaranteed for 90 days.',
+    title: 'Track Every Step',
+    desc: 'After booking you get a live tracking link — see when your mechanic is en route, their ETA, and job progress in real time.',
     color: 'amber',
   },
 ];

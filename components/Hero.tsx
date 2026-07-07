@@ -1,18 +1,28 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ArrowRight, Phone, MapPin, Clock, CheckCircle } from 'lucide-react';
+import { ArrowRight, Phone, MapPin, CheckCircle, CalendarCheck } from 'lucide-react';
 import TrackingCard from './TrackingCard';
 
 const trustBadges = [
-  { icon: CheckCircle, text: 'Fully Insured' },
-  { icon: Clock, text: '30-Min Response' },
   { icon: MapPin, text: 'We Come To You' },
+  { icon: CheckCircle, text: 'Upfront Quotes' },
+  { icon: CalendarCheck, text: 'Open 7 Days' },
+];
+
+const promises = [
+  { value: 'Door-to-door', label: 'Home, work or roadside' },
+  { value: 'Upfront quotes', label: 'Fixed price before we start' },
+  { value: '7 days', label: 'Weekends included' },
+  { value: 'All makes', label: 'Every model welcome' },
 ];
 
 export default function Hero() {
   return (
     <section className="relative min-h-screen flex items-center bg-white overflow-hidden pt-16">
+      {/* Blueprint grid */}
+      <div aria-hidden className="absolute inset-0 blueprint pointer-events-none" />
+
       {/* Subtle blue blob top-right */}
       <div
         aria-hidden
@@ -41,18 +51,18 @@ export default function Hero() {
             transition={{ duration: 0.5 }}
             className="section-label"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-sky-500 inline-block" />
-            Professional Mobile Mechanic
+            <span className="w-1.5 h-1.5 rounded-full bg-sky-500 inline-block animate-pulse" />
+            Mobile Mechanic — Perth
           </motion.div>
 
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.08 }}
-            className="text-5xl lg:text-6xl font-extrabold leading-[1.08] tracking-tight text-slate-900 mb-5"
+            className="text-5xl lg:text-[64px] font-extrabold leading-[1.06] tracking-tight text-slate-900 mb-6"
           >
             Your mechanic,{' '}
-            <span className="text-sky-500">delivered</span>{' '}
+            <span className="text-sky-500 accent-underline">delivered</span>{' '}
             to your door.
           </motion.h1>
 
@@ -60,10 +70,10 @@ export default function Hero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.15 }}
-            className="text-lg text-slate-500 leading-relaxed mb-8 max-w-lg"
+            className="text-lg text-slate-500 leading-relaxed mb-9 max-w-lg"
           >
-            Skip the garage. We bring the full workshop experience to your home,
-            office, or roadside — fast, affordable, and transparent pricing every time.
+            Skip the garage. We bring the full workshop to your home, office,
+            or roadside — with a fixed quote before any work starts.
           </motion.p>
 
           <motion.div
@@ -98,7 +108,7 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* Right — Tracking card UI */}
+        {/* Right — live tracking preview */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -109,17 +119,12 @@ export default function Hero() {
         </motion.div>
       </div>
 
-      {/* Stats strip */}
+      {/* Promise strip */}
       <div className="absolute bottom-0 left-0 right-0 border-t border-slate-100 bg-white/80 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-6 py-4 grid grid-cols-2 md:grid-cols-4 gap-4">
-          {[
-            { value: '30 min', label: 'Avg. Response Time' },
-            { value: '500+', label: 'Jobs Completed' },
-            { value: '7 days', label: 'Available Weekly' },
-            { value: '100%', label: 'Satisfaction Rate' },
-          ].map((s) => (
-            <div key={s.label} className="text-center">
-              <div className="text-xl font-extrabold text-sky-500">{s.value}</div>
+          {promises.map((s) => (
+            <div key={s.value} className="text-center">
+              <div className="text-lg font-extrabold text-sky-600">{s.value}</div>
               <div className="text-xs text-slate-500 font-medium mt-0.5">{s.label}</div>
             </div>
           ))}
