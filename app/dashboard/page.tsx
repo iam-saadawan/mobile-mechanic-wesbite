@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import {
   Wrench, LogOut, Clock, CheckCircle2, AlertCircle,
   ChevronDown, MapPin, Phone, Car, Calendar, Loader2,
-  MessageSquare, Mail, Send,
+  MessageSquare, Mail, Send, DollarSign,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -23,6 +23,9 @@ type Booking = {
   preferred_time: string;
   notes?: string;
   status: string;
+  amount_charged?: number | null;
+  payment_status?: 'paid' | 'unpaid' | null;
+  paid_at?: string | null;
   live_jobs?: { id: string; mechanic_status: string; eta_minutes: number }[];
 };
 
@@ -64,6 +67,10 @@ export default function Dashboard() {
   const [replyInputs, setReplyInputs] = useState<Record<string, string>>({});
   const [replying, setReplying] = useState<string | null>(null);
   const [replyError, setReplyError] = useState<Record<string, string>>({});
+  const [completingId, setCompletingId] = useState<string | null>(null);
+  const [completeAmount, setCompleteAmount] = useState('');
+  const [completePaid, setCompletePaid] = useState<'paid' | 'later'>('paid');
+  const [completeError, setCompleteError] = useState('');
 
   const fetchBookings = useCallback(async () => {
     const { data } = await supabase
@@ -149,16 +156,54 @@ export default function Dashboard() {
     setUpdating(null);
   }
 
-  async function updateStatus(booking: Booking, status: 'arrived' | 'completed') {
+  async function markArrived(booking: Booking) {
     setUpdating(booking.id);
     const liveJob = booking.live_jobs?.[0];
     if (liveJob) {
       await supabase.from('live_jobs')
-        .update({ mechanic_status: status, updated_at: new Date().toISOString() })
+        .update({ mechanic_status: 'arrived', updated_at: new Date().toISOString() })
         .eq('id', liveJob.id);
     }
+    await supabase.from('bookings').update({ status: 'confirmed' }).eq('id', booking.id);
+    await fetchBookings();
+    setUpdating(null);
+  }
+
+  async function completeJob(booking: Booking) {
+    const amount = parseFloat(completeAmount);
+    if (isNaN(amount) || amount <= 0) {
+      setCompleteError('Enter the amount charged.');
+      return;
+    }
+    setUpdating(booking.id);
+    setCompleteError('');
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const res = await fetch('/api/complete-job', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session?.access_token}`,
+        },
+        body: JSON.stringify({ bookingId: booking.id, amount, paymentStatus: completePaid }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Failed to complete job.');
+      setCompletingId(null);
+      setCompleteAmount('');
+      setCompletePaid('paid');
+      await fetchBookings();
+    } catch (err: unknown) {
+      setCompleteError(err instanceof Error ? err.message : 'Failed to complete job.');
+    } finally {
+      setUpdating(null);
+    }
+  }
+
+  async function markAsPaid(booking: Booking) {
+    setUpdating(booking.id);
     await supabase.from('bookings')
-      .update({ status: status === 'completed' ? 'completed' : 'confirmed' })
+      .update({ payment_status: 'paid', paid_at: new Date().toISOString() })
       .eq('id', booking.id);
     await fetchBookings();
     setUpdating(null);
@@ -380,6 +425,15 @@ export default function Dashboard() {
                         <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${statusColour[mechStatus] || statusColour.pending}`}>
                           {statusLabel[mechStatus] || 'Pending'}
                         </span>
+                        {b.status === 'completed' && b.amount_charged != null && (
+                          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${
+                            b.payment_status === 'paid'
+                              ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
+                              : 'bg-amber-50 text-amber-600 border-amber-200'
+                          }`}>
+                            ${b.amount_charged} {b.payment_status === 'paid' ? '· Paid' : '· Due'}
+                          </span>
+                        )}
                       </div>
                       <p className="text-sm text-slate-400 mt-0.5 truncate">{b.service} · {b.vehicle}</p>
                     </div>
@@ -466,37 +520,122 @@ export default function Dashboard() {
                             </div>
                           )}
 
-                          {/* Action buttons */}
-                          {b.status !== 'completed' && (
-                            <div className="flex flex-wrap gap-2 pt-1">
-                              {mechStatus === 'pending' && (
+                          {/* Payment summary (completed jobs) */}
+                          {b.status === 'completed' && b.amount_charged != null && (
+                            <div className={`flex items-center justify-between p-3 rounded-xl border ${
+                              b.payment_status === 'paid'
+                                ? 'bg-emerald-50 border-emerald-100'
+                                : 'bg-amber-50 border-amber-100'
+                            }`}>
+                              <div className="flex items-center gap-2">
+                                <DollarSign className={`w-4 h-4 ${b.payment_status === 'paid' ? 'text-emerald-500' : 'text-amber-500'}`} />
+                                <span className="text-sm font-semibold text-slate-700">
+                                  ${b.amount_charged} — {b.payment_status === 'paid' ? 'Paid' : 'Awaiting payment'}
+                                </span>
+                              </div>
+                              {b.payment_status !== 'paid' && (
                                 <button
-                                  onClick={() => startJob(b)}
+                                  onClick={() => markAsPaid(b)}
                                   disabled={isUpdating}
-                                  className="btn-primary py-2.5 px-5 text-sm"
+                                  className="text-xs font-bold text-emerald-600 hover:text-emerald-700 bg-white border border-emerald-200 rounded-lg px-3 py-1.5"
                                 >
-                                  {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : '🚐 Start Job — Set En Route'}
-                                </button>
-                              )}
-                              {mechStatus === 'en_route' && (
-                                <button
-                                  onClick={() => updateStatus(b, 'arrived')}
-                                  disabled={isUpdating}
-                                  className="btn-primary py-2.5 px-5 text-sm bg-violet-500 hover:bg-violet-600"
-                                >
-                                  {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : '📍 Mark Arrived'}
-                                </button>
-                              )}
-                              {(mechStatus === 'arrived' || mechStatus === 'en_route') && (
-                                <button
-                                  onClick={() => updateStatus(b, 'completed')}
-                                  disabled={isUpdating}
-                                  className="btn-secondary py-2.5 px-5 text-sm border-emerald-200 text-emerald-600 hover:bg-emerald-50"
-                                >
-                                  {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : '✅ Mark Complete'}
+                                  {isUpdating ? 'Saving...' : 'Mark as Paid'}
                                 </button>
                               )}
                             </div>
+                          )}
+
+                          {/* Completion form */}
+                          {completingId === b.id && b.status !== 'completed' ? (
+                            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                              <p className="text-sm font-bold text-slate-700">Complete job & send invoice</p>
+                              <div className="flex items-center gap-2">
+                                <span className="text-slate-400 font-bold">$</span>
+                                <input
+                                  type="number"
+                                  min="1"
+                                  step="0.01"
+                                  placeholder="Amount charged (AUD)"
+                                  value={completeAmount}
+                                  onChange={(e) => setCompleteAmount(e.target.value)}
+                                  className="form-field flex-1"
+                                />
+                              </div>
+                              <div className="flex gap-2">
+                                {([['paid', '✓ Paid now'], ['later', 'Pay later']] as const).map(([value, label]) => (
+                                  <button
+                                    key={value}
+                                    type="button"
+                                    onClick={() => setCompletePaid(value)}
+                                    className={`flex-1 py-2.5 rounded-lg text-sm font-semibold border transition-colors ${
+                                      completePaid === value
+                                        ? 'bg-sky-500 text-white border-sky-500'
+                                        : 'bg-white text-slate-500 border-slate-200 hover:border-sky-300'
+                                    }`}
+                                  >
+                                    {label}
+                                  </button>
+                                ))}
+                              </div>
+                              {completeError && <p className="text-xs text-red-500">{completeError}</p>}
+                              <div className="flex gap-2">
+                                <button
+                                  onClick={() => completeJob(b)}
+                                  disabled={isUpdating}
+                                  className="btn-primary py-2.5 px-5 text-sm flex-1 justify-center"
+                                >
+                                  {isUpdating
+                                    ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending invoice...</>
+                                    : `Complete & Send ${completePaid === 'paid' ? 'Receipt' : 'Invoice'}`}
+                                </button>
+                                <button
+                                  onClick={() => { setCompletingId(null); setCompleteError(''); }}
+                                  className="btn-secondary py-2.5 px-4 text-sm"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                              <p className="text-[11px] text-slate-400">
+                                The customer gets a {completePaid === 'paid' ? 'receipt' : 'tax invoice with the amount due'} by email.
+                              </p>
+                            </div>
+                          ) : (
+                            /* Action buttons */
+                            b.status !== 'completed' && (
+                              <div className="flex flex-wrap gap-2 pt-1">
+                                {mechStatus === 'pending' && (
+                                  <button
+                                    onClick={() => startJob(b)}
+                                    disabled={isUpdating}
+                                    className="btn-primary py-2.5 px-5 text-sm"
+                                  >
+                                    {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : '🚐 Start Job — Set En Route'}
+                                  </button>
+                                )}
+                                {mechStatus === 'en_route' && (
+                                  <button
+                                    onClick={() => markArrived(b)}
+                                    disabled={isUpdating}
+                                    className="btn-primary py-2.5 px-5 text-sm"
+                                  >
+                                    {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : '📍 Mark Arrived'}
+                                  </button>
+                                )}
+                                {(mechStatus === 'arrived' || mechStatus === 'en_route') && (
+                                  <button
+                                    onClick={() => {
+                                      setCompletingId(b.id);
+                                      setCompleteAmount('');
+                                      setCompletePaid('paid');
+                                      setCompleteError('');
+                                    }}
+                                    className="btn-secondary py-2.5 px-5 text-sm border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+                                  >
+                                    ✅ Complete Job...
+                                  </button>
+                                )}
+                              </div>
+                            )
                           )}
                         </div>
                       </motion.div>

@@ -32,14 +32,24 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
   }
 
-  const { name, phone, email, address, vehicle, service, date, time, notes } = body;
+  const { name, phone, email, address, vehicle, service, serviceOther, date, time, notes } = body;
 
   if (!name || !phone || !email || !address || !vehicle || !service || !date || !time) {
     return NextResponse.json({ error: 'Missing required fields.' }, { status: 400 });
   }
+  if (!/^\+?[\d\s()-]{8,16}$/.test(phone)) {
+    return NextResponse.json({ error: 'Enter a valid phone number.' }, { status: 400 });
+  }
+  if (service === 'Other' && (!serviceOther || serviceOther.trim().length < 5)) {
+    return NextResponse.json({ error: 'Please describe the service you need.' }, { status: 400 });
+  }
   if (!TIME_SLOTS.includes(time as (typeof TIME_SLOTS)[number])) {
     return NextResponse.json({ error: 'Invalid time slot.' }, { status: 400 });
   }
+
+  // "Other" bookings store the customer's description inline
+  const serviceLabel =
+    service === 'Other' ? `Other — ${serviceOther.trim().slice(0, 200)}` : service;
 
   // --- Conflict check: the requested slot must not clash with an existing job.
   // A job blocks its own slot plus one slot either side (work + travel buffer),
@@ -66,7 +76,8 @@ export async function POST(req: NextRequest) {
   const { data: booking, error: dbError } = await supabaseAdmin
     .from('bookings')
     .insert({
-      name, phone, email, address, vehicle, service,
+      name, phone, email, address, vehicle,
+      service: serviceLabel,
       preferred_date: date,
       preferred_time: time,
       notes: notes || null,
@@ -96,7 +107,7 @@ export async function POST(req: NextRequest) {
             <h2 style="margin-top:0">Booking Confirmed!</h2>
             <p>Hi ${name}, we've received your request and we'll call you within <strong>15 minutes</strong> to confirm.</p>
             <table style="width:100%;border-collapse:collapse;margin:20px 0">
-              <tr><td style="padding:8px 0;color:#64748b;width:40%">Service</td><td style="font-weight:600">${service}</td></tr>
+              <tr><td style="padding:8px 0;color:#64748b;width:40%">Service</td><td style="font-weight:600">${serviceLabel}</td></tr>
               <tr><td style="padding:8px 0;color:#64748b">Vehicle</td><td style="font-weight:600">${vehicle}</td></tr>
               <tr><td style="padding:8px 0;color:#64748b">Date & Time</td><td style="font-weight:600">${date} at ${time}</td></tr>
               <tr><td style="padding:8px 0;color:#64748b">Location</td><td style="font-weight:600">${address}</td></tr>
@@ -111,7 +122,7 @@ export async function POST(req: NextRequest) {
     }),
     sendEmail({
       to: process.env.MECHANIC_EMAIL!,
-      subject: `🔔 New Booking — ${service} (${name})`,
+      subject: `🔔 New Booking — ${serviceLabel} (${name})`,
       html: `
         <div style="font-family:sans-serif;max-width:520px;margin:0 auto;color:#0f172a">
           <div style="background:#0f172a;padding:24px 32px;border-radius:12px 12px 0 0">
@@ -123,7 +134,7 @@ export async function POST(req: NextRequest) {
               <tr><td style="padding:8px 0;color:#64748b">Phone</td><td style="font-weight:600">${phone}</td></tr>
               <tr><td style="padding:8px 0;color:#64748b">Email</td><td style="font-weight:600">${email}</td></tr>
               <tr><td style="padding:8px 0;color:#64748b">Vehicle</td><td style="font-weight:600">${vehicle}</td></tr>
-              <tr><td style="padding:8px 0;color:#64748b">Service</td><td style="font-weight:600">${service}</td></tr>
+              <tr><td style="padding:8px 0;color:#64748b">Service</td><td style="font-weight:600">${serviceLabel}</td></tr>
               <tr><td style="padding:8px 0;color:#64748b">Date & Time</td><td style="font-weight:600">${date} at ${time}</td></tr>
               <tr><td style="padding:8px 0;color:#64748b">Location</td><td style="font-weight:600">${address}</td></tr>
               ${notes ? `<tr><td style="padding:8px 0;color:#64748b">Notes</td><td>${notes}</td></tr>` : ''}
@@ -138,7 +149,7 @@ export async function POST(req: NextRequest) {
     process.env.MECHANIC_PHONE
       ? sendSms(
           process.env.MECHANIC_PHONE,
-          `New MobileMech booking: ${service} for ${name}, ${date} ${time} at ${address}. Ph ${phone}`
+          `New MobileMech booking: ${serviceLabel} for ${name}, ${date} ${time} at ${address}. Ph ${phone}`
         )
       : Promise.resolve(false),
   ]);

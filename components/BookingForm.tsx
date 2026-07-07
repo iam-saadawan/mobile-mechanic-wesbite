@@ -10,14 +10,25 @@ import { TIME_SLOTS } from '@/lib/slots';
 
 const schema = z.object({
   name:    z.string().min(2, 'Enter your full name'),
-  phone:   z.string().min(8, 'Enter a valid phone number'),
+  phone:   z.string()
+    .min(8, 'Enter a valid phone number')
+    .regex(/^\+?[\d\s()-]{8,16}$/, 'Enter a valid phone number — we call to confirm before heading out'),
   email:   z.string().email('Enter a valid email'),
   address: z.string().min(5, 'Enter your location'),
   vehicle: z.string().min(2, 'e.g. Toyota Camry 2020'),
   service: z.string().min(1, 'Select a service'),
+  serviceOther: z.string().max(200).optional(),
   date:    z.string().min(1, 'Pick a preferred date'),
   time:    z.string().min(1, 'Pick a preferred time'),
   notes:   z.string().optional(),
+}).superRefine((data, ctx) => {
+  if (data.service === 'Other' && (!data.serviceOther || data.serviceOther.trim().length < 5)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['serviceOther'],
+      message: 'Briefly describe what you need (at least 5 characters)',
+    });
+  }
 });
 
 type FormData = z.infer<typeof schema>;
@@ -41,6 +52,7 @@ export default function BookingForm() {
 
   const selectedDate = watch('date');
   const selectedTime = watch('time');
+  const selectedService = watch('service');
 
   // When a date is picked, fetch which slots are already taken
   useEffect(() => {
@@ -144,6 +156,17 @@ export default function BookingForm() {
                   {services.map((s) => <option key={s} value={s}>{s}</option>)}
                 </select>
               </Field>
+
+              {selectedService === 'Other' && (
+                <Field label="What do you need help with?" error={errors.serviceOther?.message}>
+                  <textarea
+                    {...register('serviceOther')}
+                    rows={3}
+                    placeholder="e.g. Strange knocking noise from the front left wheel when turning..."
+                    className="form-field resize-none"
+                  />
+                </Field>
+              )}
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <Field label="Preferred Date" icon={<Calendar className="w-4 h-4 text-slate-400" />} error={errors.date?.message}>
